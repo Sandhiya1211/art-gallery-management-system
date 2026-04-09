@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            {% if not request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+{% endif %}
+            <li><a href="{% url 'buy-page' %}">Buy</a></li>
+            <li><a href="{% url 'rent-page' %}">Rent</a></li>
+            <li><a href="{% url 'sell' %}">Sell</a></li>
+            <li><a href="{% url 'cart' %}" class="nav-active">Cart <span class="cart-count" style="display:none;background:var(--accent);color:white;font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:10px;margin-left:2px"></span></a></li>
+            <li><a href="{% url 'user-dashboard' %}">Dashboard</a></li>
+            {% if request.user.is_authenticated %}
+                <li><a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login</a></li>
+                <li><a href="{% url 'signup' %}" class="btn btn-accent btn-sm">Sign Up</a></li>
+            {% endif %}
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <span class="section-label">Checkout</span>
+            <h1 class="section-title">Your Cart</h1>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.5fr 0.8fr;gap:2rem;align-items:start;">
+            <!-- Items -->
+            <div style="background:var(--white);padding:2rem;border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:var(--shadow-sm);">
+                <div id="cart-items">
+                    <!-- Rendered by JS -->
+                    <div style="padding:1rem 0;color:var(--text-muted);font-size:0.9rem;">Loading…</div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="order-summary">
+                <h3 style="font-family:var(--font-display);font-size:1.3rem;font-weight:400;margin-bottom:1.5rem;">Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span style="color:#10b981;font-weight:500;">Free</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span id="cart-total">₹0</span>
+                </div>
+                {% if request.user.is_authenticated %}
+                    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                    <button id="cart-checkout-btn" class="btn btn-accent btn-full" style="padding:0.9rem;margin-top:1.5rem;">Proceed to Checkout</button>
+                    {% if razorpay_test_mode %}
+                        <button id="cart-manual-test-payment-btn" class="btn btn-outline btn-full" style="padding:0.9rem;margin-top:0.75rem;">Manual Test Success</button>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-accent btn-full" style="padding:0.9rem;margin-top:1.5rem;">Login to Checkout</a>
+                {% endif %}
+                <a href="{% url 'buy-page' %}" style="display:block;text-align:center;margin-top:1rem;font-size:0.82rem;color:var(--text-muted);">← Continue Shopping</a>
+            </div>
+        </div>
+    </main>
+
+    <footer><p>© 2026 Artly · <a href="#">Privacy</a> · <a href="#">Terms</a></p></footer>
+<div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+    
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

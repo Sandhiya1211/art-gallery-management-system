@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            {% if not request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+{% endif %}
+            <li><a href="{% url 'buy-page' %}">Buy</a></li>
+            <li><a href="{% url 'rent-page' %}">Rent</a></li>
+            <li><a href="{% url 'cart' %}">Cart</a></li>
+            <li><a href="{% url 'user-dashboard' %}" class="nav-active">Dashboard</a></li>
+            <li><a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a></li>
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="dashboard-header">
+            <div>
+                <span class="section-label">My Account</span>
+                <h1 style="font-family:var(--font-display);font-size:2.5rem;font-weight:400;margin-top:0.25rem;">Welcome, {{ request.user.get_full_name|default:request.user.username }}</h1>
+                <p style="color:var(--text-muted);">Track purchases, rentals, and shipment progress from your dashboard.</p>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="empty-state" style="padding:1rem;margin-bottom:1rem;">
+                    <p>{{ message }}</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="rentals">Rentals</button>
+            <button class="tab-btn" data-tab="orders">Orders</button>
+        </div>
+
+        <div data-tab-panel="rentals">
+            {% if rentals %}
+                <div class="grid grid-3">
+                    {% for rental in rentals %}
+                        <div class="art-card">
+                            <span class="badge badge-rent">{{ rental.status|upper }}</span>
+                            <div class="art-card-content">
+                                <h3 class="art-card-title">{{ rental.artwork.title }}</h3>
+                                <span class="art-card-artist">{{ rental.artwork.artist.username }}</span>
+                                <div class="art-card-footer" style="display:block;">
+                                    <div><strong>Dates:</strong> {{ rental.start_date }} to {{ rental.end_date }}</div>
+                                    <div><strong>Total:</strong> Rs {{ rental.estimated_total }}</div>
+                                    <div style="margin-top:0.75rem;color:var(--text-muted);font-size:0.85rem;">
+                                        {% if rental.status == "pending" %}
+                                            Rental request submitted. Waiting for confirmation from the platform or artist.
+                                        {% elif rental.status == "confirmed" %}
+                                            Rental confirmed. The booked dates are active for this artwork.
+                                        {% elif rental.status == "cancelled" %}
+                                            This rental request was cancelled.
+                                        {% else %}
+                                            Rental status is being updated.
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">Rental</div>
+                    <h3>No rentals yet</h3>
+                    <p>Your submitted rental bookings will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div data-tab-panel="orders" style="display:none">
+            {% if orders %}
+                <div class="grid grid-3">
+                    {% for order in orders %}
+                        <div class="art-card">
+                            <div class="art-card-content">
+                                <h3 class="art-card-title">{{ order.artwork.title }}</h3>
+                                <span class="art-card-artist">{{ order.artwork.artist.username }}</span>
+                                <div class="art-card-footer" style="display:block;">
+                                    <div><strong>Status:</strong> {{ order.status }}</div>
+                                    <div><strong>Total:</strong> Rs {{ order.total_amount }}</div>
+                                    {% if order.shipping_tracking_number %}
+                                        <div style="margin-top:0.75rem;color:var(--text-muted);font-size:0.85rem;">
+                                            <div><strong>Carrier:</strong> {{ order.shipping_carrier|default:"Not set" }}</div>
+                                            <div><strong>Tracking #:</strong> {{ order.shipping_tracking_number }}</div>
+                                            {% if order.shipping_status %}
+                                                <div><strong>Latest:</strong> {{ order.shipping_status }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <button class="btn btn-outline btn-sm tracking-btn" data-order-id="{{ order.id }}" style="margin-top:0.75rem;">Track Shipment</button>
+                                        <div class="tracking-output" id="tracking-output-{{ order.id }}" style="margin-top:0.75rem;color:var(--text-muted);"></div>
+                                    {% else %}
+                                        <div style="margin-top:0.75rem;color:var(--text-muted);font-size:0.85rem;">
+                                            Tracking will appear here after payment is completed and shipping details are added to the order.
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">Orders</div>
+                    <h3>No purchases yet</h3>
+                    <p>Paid orders and tracking updates will appear here.</p>
+                    <a href="{% url 'buy-page' %}" class="btn btn-primary" style="margin-top:1.5rem;">Browse Art</a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer><p>&copy; 2026 Artly &middot; <a href="#">Privacy</a> &middot; <a href="#">Terms</a></p></footer>
+    <div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+    <script src="{% static 'js/script.js' %}"></script>
+    <script>
+        function renderTrackingResult(container, payload) {
+            const tracking = payload.tracking || {};
+            const history = tracking.history || [];
+            const historyHtml = history.length
+                ? history.map(event => `
+                    <div style="padding:0.6rem 0;border-top:1px solid var(--border);">
+                        <div style="font-weight:600;color:var(--primary);">${event.status || 'Update'}</div>
+                        <div>${event.status_details || 'No additional details available.'}</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">
+                            ${event.status_date || ''}${event.location ? ' · ' + event.location : ''}
+                        </div>
+                    </div>
+                `).join('')
+                : '<div style="padding-top:0.6rem;">No shipment events returned yet.</div>';
+
+            const providerLink = tracking.tracking_url_provider
+                ? `<a href="${tracking.tracking_url_provider}" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm" style="margin-top:0.75rem;">Open Carrier Tracking</a>`
+                : '';
+
+            container.innerHTML = `
+                <div style="margin-top:0.5rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--white);">
+                    <div><strong>Status:</strong> ${tracking.status || payload.shipping_status || 'Unknown'}</div>
+                    <div><strong>Details:</strong> ${tracking.status_details || 'No extra details available.'}</div>
+                    <div><strong>Carrier:</strong> ${tracking.carrier || 'Not available'}</div>
+                    <div><strong>Tracking #:</strong> ${tracking.tracking_number || 'Not available'}</div>
+                    ${tracking.eta ? `<div><strong>ETA:</strong> ${tracking.eta}</div>` : ''}
+                    <div style="margin-top:0.75rem;font-weight:600;">Tracking Timeline</div>
+                    ${historyHtml}
+                    ${providerLink}
+                </div>
+            `;
+        }
+
+        document.querySelectorAll('.tracking-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const orderId = btn.dataset.orderId;
+                const output = document.getElementById(`tracking-output-${orderId}`);
+                output.innerHTML = '<div style="padding:0.5rem 0;">Fetching latest tracking status...</div>';
+                try {
+                    const response = await fetch(`/tracking/${orderId}/`);
+                    const data = await response.json();
+                    if (!response.ok) {
+                        output.innerHTML = `<div style="color:#ef4444;">${data.error || 'Unable to fetch tracking right now.'}</div>`;
+                        return;
+                    }
+                    renderTrackingResult(output, data);
+                } catch (error) {
+                    output.innerHTML = `<div style="color:#ef4444;">${error.message || 'Unable to fetch tracking right now.'}</div>`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+

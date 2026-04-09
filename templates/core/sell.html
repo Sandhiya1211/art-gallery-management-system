@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Artwork | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            {% if not request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+{% endif %}
+            <li><a href="{% url 'buy-page' %}">Buy</a></li>
+            <li><a href="{% url 'rent-page' %}">Rent</a></li>
+            <li><a href="{% url 'sell' %}" class="nav-active">Sell</a></li>
+            <li><a href="{% url 'cart' %}">Cart</a></li>
+            <li><a href="{% url 'artist-dashboard' %}">Dashboard</a></li>
+            {% if request.user.is_authenticated %}
+                <li><a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login</a></li>
+                <li><a href="{% url 'signup' %}" class="btn btn-accent btn-sm">Sign Up</a></li>
+            {% endif %}
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="form-container" style="max-width:600px;">
+            <div style="text-align:center;margin-bottom:2rem;">
+                <span class="section-label">Artist Portal</span>
+                <h1 style="font-family:var(--font-display);font-size:2.2rem;font-weight:400;margin-top:0.25rem;">List Your Artwork</h1>
+            </div>
+
+            <form action="#">
+                <div class="form-group">
+                    <label for="title">Artwork Title</label>
+                    <input type="text" id="title" class="form-control" placeholder="e.g. Midnight Echoes" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" class="form-control" rows="4" placeholder="Tell us about your piece — inspiration, technique, story…"></textarea>
+                </div>
+
+                <div class="grid grid-2" style="gap:1rem;">
+                    <div class="form-group">
+                        <label for="category">Listing Type</label>
+                        <select id="category" class="form-control filter-select" style="width:100%;padding:0.75rem 2rem 0.75rem 1rem;">
+                            <option value="buy">For Sale</option>
+                            <option value="rent">For Rent</option>
+                            <option value="both">Both</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="style">Art Style</label>
+                        <select id="style" class="form-control filter-select" style="width:100%;padding:0.75rem 2rem 0.75rem 1rem;">
+                            <option value="abstract">Abstract</option>
+                            <option value="landscape">Landscape</option>
+                            <option value="portrait">Portrait</option>
+                            <option value="urban">Urban</option>
+                            <option value="minimalist">Minimalist</option>
+                            <option value="digital">Digital</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="gap:1rem;">
+                    <div class="form-group">
+                        <label for="price">Sale Price (₹)</label>
+                        <input type="number" id="price" class="form-control" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="rent-price">Rent Price (₹/month)</label>
+                        <input type="number" id="rent-price" class="form-control" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="gap:1rem;">
+                    <div class="form-group">
+                        <label for="medium">Medium</label>
+                        <input type="text" id="medium" class="form-control" placeholder="e.g. Acrylic on Canvas">
+                    </div>
+                    <div class="form-group">
+                        <label for="dimensions">Dimensions</label>
+                        <input type="text" id="dimensions" class="form-control" placeholder="e.g. 24 × 36 inches">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Artwork Image</label>
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="image" accept="image/*" style="display:none;">
+                        <div class="upload-zone-icon">🖼</div>
+                        <p><strong>Click to upload</strong> or drag and drop</p>
+                        <p style="font-size:0.78rem;margin-top:0.25rem;">PNG, JPG, WEBP up to 20MB</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-accent btn-full" style="padding:0.9rem;">List Artwork</button>
+            </form>
+        </div>
+    </main>
+
+    <footer><p>© 2026 Artly · <a href="#">Privacy</a> · <a href="#">Terms</a></p></footer>
+    <div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+    <script src="{% static 'js/script.js' %}"></script>
+    <div id="login-message" style="display:none;">
+    <h2>Please login to sell your artwork</h2>
+    <a href="/login">Go to Login</a>
+</div>
+
+<div id="sell-content" style="display:none;">
+    <h2>Sell Your Art</h2>
+    <!-- your sell form here -->
+</div>
+</body>
+</html>

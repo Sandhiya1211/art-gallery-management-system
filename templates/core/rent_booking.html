@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Rental | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            {% if not request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+{% endif %}
+            <li><a href="{% url 'buy-page' %}">Buy</a></li>
+            <li><a href="{% url 'rent-page' %}" class="nav-active">Rent</a></li>
+            <li><a href="{% url 'cart' %}">Cart</a></li>
+            <li><a href="{% url 'user-dashboard' %}">Dashboard</a></li>
+            {% if request.user.is_authenticated %}
+                <li><a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login</a></li>
+            {% endif %}
+
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <span class="section-label">Rental Booking</span>
+            <h1 class="section-title">Confirm Your Rental</h1>
+        </div>
+
+        <div class="booking-grid">
+            <div>
+                <img src="{{ artwork.image_url }}" alt="{{ artwork.title }}" style="border-radius:var(--radius-lg);box-shadow:var(--shadow-hover);width:100%;" referrerPolicy="no-referrer">
+            </div>
+            <div>
+                <h2 style="font-family:var(--font-display);font-size:2rem;font-weight:400;margin-bottom:0.25rem;">{{ artwork.title }}</h2>
+                <a href="{% url 'artist-profile' %}" style="color:var(--text-muted);font-size:0.9rem;">by {{ artwork.artist.username }}</a>
+                <div style="font-family:var(--font-display);font-size:2rem;font-weight:400;margin:1.5rem 0;color:var(--primary);">
+                    ₹{{ artwork.monthly_rent }} <span style="font-size:1rem;font-weight:400;color:var(--text-muted);">/ month</span>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="empty-state" style="padding:1rem;margin-bottom:1rem;border-color:#ef4444;">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" style="margin-top:0.5rem;">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="id_start_date">Start Date</label>
+                        {{ form.start_date }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_end_date">End Date</label>
+                        {{ form.end_date }}
+                    </div>
+                    <div style="background:var(--bg-warm);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;font-size:0.88rem;">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+                            <span style="color:var(--text-muted);">Rate</span><span>₹{{ artwork.monthly_rent }}/month</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+                            <span style="color:var(--text-muted);">Insurance</span><span style="color:#10b981;">Free</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding-top:0.5rem;border-top:1px solid var(--border);font-weight:700;">
+                            <span>Estimated Total</span><span>{% if estimated_total %}₹{{ estimated_total }}{% else %}Calculated on submit{% endif %}</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-accent btn-full" style="padding:0.9rem;">Confirm Rental</button>
+                    <a href="{% url 'rent-page' %}" style="display:block;text-align:center;margin-top:1rem;font-size:0.82rem;color:var(--text-muted);">Back to Rentals</a>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer><p>© 2026 Artly · <a href="#">Privacy</a> · <a href="#">Terms</a></p></footer>
+    <div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

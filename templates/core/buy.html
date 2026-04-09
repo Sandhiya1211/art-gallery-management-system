@@ -1,0 +1,142 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Art | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            
+            {% if not request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+{% endif %}
+            <li><a href="{% url 'buy-page' %}" class="nav-active">Buy</a></li>
+            <li><a href="{% url 'rent-page' %}">Rent</a></li>
+            <li><a href="{% url 'sell' %}">Sell</a></li>
+            <li><a href="{% url 'cart' %}">Cart <span class="cart-count" style="display:none;background:var(--accent);color:white;font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:10px;margin-left:2px"></span></a></li>
+            <li><a href="{% url 'user-dashboard' %}">Dashboard</a></li>
+            {% if request.user.is_authenticated %}
+                <li><a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login</a></li>
+                <li><a href="{% url 'signup' %}" class="btn btn-accent btn-sm">Sign Up</a></li>
+            {% endif %}
+
+              <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <span class="section-label">Marketplace</span>
+            <h1 class="section-title">Artworks for Sale</h1>
+            <p>Own original pieces from independent artists worldwide</p>
+        </div>
+
+        <div class="filters-bar">
+            <div class="search-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <input type="text" id="gallery-search" class="search-input" placeholder="Search by title or artist...">
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Sort</span>
+                <select id="gallery-sort" class="filter-select">
+                    <option value="default">Featured</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="name">Name A-Z</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Price</span>
+                <div class="filter-price-range">
+                    <input type="number" id="price-min" placeholder="Min INR">
+                    <span>-</span>
+                    <input type="number" id="price-max" placeholder="Max INR">
+                </div>
+            </div>
+            <div class="filter-chips">
+                <span class="filter-label" style="align-self:center;margin-right:0.25rem">Style</span>
+                <button class="chip active" data-filter="all">All</button>
+                <button class="chip" data-filter="abstract">Abstract</button>
+                <button class="chip" data-filter="landscape">Landscape</button>
+                <button class="chip" data-filter="portrait">Portrait</button>
+                <button class="chip" data-filter="urban">Urban</button>
+                <button class="chip" data-filter="minimalist">Minimalist</button>
+                <button class="chip" data-filter="digital">Digital</button>
+            </div>
+            <div class="filter-chips" style="margin-top:0.5rem;">
+                <span class="filter-label" style="align-self:center;margin-right:0.25rem">Art Type</span>
+                <button class="chip chip-type active" data-medium-filter="all">All Types</button>
+                <button class="chip chip-type" data-medium-filter="acrylic">Acrylic</button>
+                <button class="chip chip-type" data-medium-filter="oil-painting">Oil Painting</button>
+                <button class="chip chip-type" data-medium-filter="watercolor">Watercolor</button>
+                <button class="chip chip-type" data-medium-filter="digital">Digital Art</button>
+            </div>
+        </div>
+
+        <div class="results-meta">
+            <span><strong id="results-count">{{ artworks|length }}</strong> artworks</span>
+        </div>
+
+        <div class="grid grid-3">
+            {% for artwork in artworks %}
+                <div class="art-card" data-id="art-{{ artwork.id }}" data-type="{{ artwork.listing_type }}" data-style="{{ artwork.style|lower }}" data-medium="{{ artwork.medium }}">
+                    <img src="{{ artwork.image_url }}" alt="{{ artwork.title }}" class="art-card-img" referrerPolicy="no-referrer">
+                    <div class="art-card-overlay">
+                        <a href="{% url 'artwork-detail' artwork.slug %}" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3)">View Details</a>
+                    </div>
+                    <div class="art-card-content">
+                        <h3 class="art-card-title">{{ artwork.title }}</h3>
+                        <a href="artist_profile.html" class="art-card-artist">{{ artwork.artist.username }}</a>
+                        <div class="art-card-footer">
+                            <span class="art-card-price">₹{{ artwork.sale_price }}</span>
+                            <div class="art-card-actions">
+                                <button class="btn btn-ghost btn-sm btn-fav">♡</button>
+                                <button class="btn btn-outline btn-sm btn-add-cart">Cart</button>
+                                <a href="{% url 'artwork-detail' artwork.slug %}" class="btn btn-primary btn-sm">Buy</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">Art</div>
+                    <h3>No artworks are listed yet</h3>
+                    <p>Add artwork records in Django admin or run the demo seed command.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <footer><p>© 2026 Artly · <a href="#">Privacy</a> · <a href="#">Terms</a></p></footer>
+    <!-- chatbot FIRST -->
+<div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- THEN script -->
+
+    <script src="{% static 'js/script.js' %}"></script>
+    {% if request.user.is_authenticated %}
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    {% endif %}
+</body>
+</html>

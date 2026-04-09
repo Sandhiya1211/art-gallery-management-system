@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elena Vance | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            {% if not request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+{% endif %}
+            <li><a href="{% url 'buy-page' %}">Buy</a></li>
+            <li><a href="{% url 'rent-page' %}">Rent</a></li>
+            <li><a href="{% url 'cart' %}">Cart</a></li>
+            <li><a href="{% url 'login' %}" class="btn btn-accent btn-sm">Follow</a></li>
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <header class="profile-hero">
+        <img src="https://picsum.photos/seed/artist/400/400" alt="Elena Vance" class="profile-avatar" referrerPolicy="no-referrer">
+        <h1 class="profile-name">Elena Vance</h1>
+        <p class="profile-bio">Contemporary abstract artist based in Berlin. My work explores the relationship between urban geometry and emotional landscapes. Winner of the 2024 Modern Visionary Award.</p>
+        <div class="profile-stats">
+            <div>
+                <span class="profile-stat-val">24</span>
+                <span class="profile-stat-lbl">Artworks</span>
+            </div>
+            <div>
+                <span class="profile-stat-val">12</span>
+                <span class="profile-stat-lbl">Sold</span>
+            </div>
+            <div>
+                <span class="profile-stat-val">5k</span>
+                <span class="profile-stat-lbl">Followers</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="section-header" style="margin-top:1rem;">
+            <div>
+                <span class="section-label">Portfolio</span>
+                <h2 class="section-title">Gallery</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-3">
+            <div class="art-card" data-id="art1" data-type="buy" data-style="abstract">
+                <img src="https://picsum.photos/seed/art1/800/600" alt="Midnight Echoes" class="art-card-img" referrerPolicy="no-referrer">
+                <div class="art-card-overlay">
+                    <a href="{% url 'artwork-detail' 'midnight-echoes' %}" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3)">View Details</a>
+                </div>
+                <div class="art-card-content">
+                    <h3 class="art-card-title">Midnight Echoes</h3>
+                    <div class="art-card-footer">
+                        <span class="art-card-price">₹1,200</span>
+                        <div class="art-card-actions">
+                            <button class="btn btn-ghost btn-sm btn-fav">♡</button>
+                            <button class="btn btn-outline btn-sm btn-add-cart">🛒</button>
+                            <a href="{% url 'artwork-detail' 'midnight-echoes' %}" class="btn btn-primary btn-sm">Buy</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="art-card" data-id="art4" data-type="buy" data-style="abstract">
+                <img src="https://picsum.photos/seed/art4/800/600" alt="Abstract Flow" class="art-card-img" referrerPolicy="no-referrer">
+                <div class="art-card-overlay">
+                    <a href="{% url 'artwork-detail' 'golden-horizon' %}" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3)">View Details</a>
+                </div>
+                <div class="art-card-content">
+                    <h3 class="art-card-title">Abstract Flow</h3>
+                    <div class="art-card-footer">
+                        <span class="art-card-price">₹1,100</span>
+                        <div class="art-card-actions">
+                            <button class="btn btn-ghost btn-sm btn-fav">♡</button>
+                            <button class="btn btn-outline btn-sm btn-add-cart">🛒</button>
+                            <a href="{% url 'artwork-detail' 'golden-horizon' %}" class="btn btn-primary btn-sm">Buy</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer><p>© 2026 Artly · <a href="#">Privacy</a> · <a href="#">Terms</a></p></footer>
+    <!-- chatbot FIRST -->
+<div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- THEN script -->
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

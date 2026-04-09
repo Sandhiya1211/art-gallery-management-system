@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artly - Buy, Sell & Rent Original Art</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}" class="nav-active">Home</a></li>
+            <li><a href="{% url 'buy-page' %}">Buy</a></li>
+            <li><a href="{% url 'rent-page' %}">Rent</a></li>
+            <li><a href="{% url 'sell' %}">Sell</a></li>
+            <li><a href="{% url 'cart' %}" style="position:relative">Cart <span class="cart-count" style="display:none;background:var(--accent);color:white;font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:10px;margin-left:2px"></span></a></li>
+            <li><a href="{% url 'user-dashboard' %}">Dashboard</a></li>
+            {% if request.user.is_authenticated %}
+                <li><a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login</a></li>
+                <li><a href="{% url 'signup' %}" class="btn btn-accent btn-sm">Sign Up</a></li>
+            {% endif %}
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-inner">
+            <span class="hero-eyebrow">The Art Marketplace</span>
+            <h1>Where Art Finds<br><em>Its Home</em></h1>
+            <p>Discover original works from independent artists worldwide.<br>Buy, sell, or rent with a backend-driven catalog.</p>
+            <div class="hero-actions">
+                <a href="{% url 'buy-page' %}" class="btn btn-accent btn-lg">Explore Gallery</a>
+                <a href="{% url 'sell' %}" class="btn btn-lg" style="background:rgba(250,249,246,0.1);border-color:rgba(250,249,246,0.3);color:#faf9f6;">Start Selling</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="container" style="padding-top:5rem;">
+        <div style="text-align:center; margin-bottom:3rem;">
+            <span class="section-label">What We Offer</span>
+            <h2 class="section-title">Everything You Need<br>for Art</h2>
+        </div>
+        <div class="grid grid-3">
+            <a href="{% url 'buy-page' %}" class="feature-card">
+                <div class="feature-icon">Buy</div>
+                <h3 class="feature-title">Buy Art</h3>
+                <p class="feature-desc">Browse original artwork, add favorites to your cart, or buy a single piece immediately.</p>
+                <span class="btn btn-outline btn-sm">Browse Gallery</span>
+            </a>
+            <a href="{% url 'rent-page' %}" class="feature-card">
+                <div class="feature-icon">Rent</div>
+                <h3 class="feature-title">Rent Art</h3>
+                <p class="feature-desc">Discover rental-ready pieces for homes, offices, and temporary spaces.</p>
+                <span class="btn btn-outline btn-sm">Explore Rentals</span>
+            </a>
+            <a href="{% url 'sell' %}" class="feature-card">
+                <div class="feature-icon">Sell</div>
+                <h3 class="feature-title">Sell Art</h3>
+                <p class="feature-desc">List artwork from the artist side of the marketplace and manage your inventory.</p>
+                <span class="btn btn-outline btn-sm">Start Listing</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="container" style="padding-top:4rem;">
+        <div class="section-header">
+            <div>
+                <span class="section-label">Featured Works</span>
+                <h2 class="section-title">Editor's Picks</h2>
+            </div>
+            <a href="{% url 'buy-page' %}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="grid grid-3">
+            {% for artwork in featured_artworks %}
+                <div class="art-card" data-id="art-{{ artwork.id }}" data-type="{{ artwork.listing_type }}" data-style="{{ artwork.style|lower }}" data-medium="{{ artwork.medium }}">
+                    <img src="{{ artwork.image_url }}" alt="{{ artwork.title }}" class="art-card-img" referrerPolicy="no-referrer">
+                    <div class="art-card-overlay">
+                        <a href="{% url 'artwork-detail' artwork.slug %}" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3)">View Details</a>
+                    </div>
+                    <div class="art-card-content">
+                        <h3 class="art-card-title">{{ artwork.title }}</h3>
+                        <a href="artist_profile.html" class="art-card-artist">{{ artwork.artist.username }}</a>
+                        <div class="art-card-footer">
+                            <span class="art-card-price">₹{{ artwork.sale_price }}</span>
+                            <div class="art-card-actions">
+                                <button class="btn btn-ghost btn-sm btn-fav" title="Favourite">♡</button>
+                                <button class="btn btn-outline btn-sm btn-add-cart">Cart</button>
+                                <a href="{% url 'artwork-detail' artwork.slug %}" class="btn btn-primary btn-sm">Buy</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">Art</div>
+                    <h3>No featured artworks yet</h3>
+                    <p>Run the demo seed command to load sample inventory.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Artly. Connecting artists and collectors worldwide. · <a href="#">Privacy</a> · <a href="#">Terms</a></p>
+    </footer>
+    <div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

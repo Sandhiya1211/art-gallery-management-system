@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'cart' %}">Cart</a></li>
+            <li><a href="{% url 'signup' %}" class="btn btn-accent btn-sm">Sign Up</a></li>
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="form-container">
+            <div style="text-align:center;margin-bottom:2rem;">
+                <div style="font-size:2rem;margin-bottom:0.75rem;">Login</div>
+                <h1 style="font-family:var(--font-display);font-size:2rem;font-weight:400;">Welcome Back</h1>
+                <p style="color:var(--text-muted);font-size:0.88rem;margin-top:0.25rem;">Sign in with email or continue with Google SSO.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="empty-state" style="padding:1rem;margin-bottom:1rem;">
+                        <p>{{ message }}</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="empty-state" style="padding:1rem;margin-bottom:1rem;border-color:#ef4444;">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_email">Email Address</label>
+                    <input type="email" name="email" id="id_email" class="form-control" placeholder="you@example.com" value="{{ form.email.value|default:'' }}" required>
+                    {% for error in form.email.errors %}<small style="color:#ef4444;">{{ error }}</small>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label for="id_password">Password</label>
+                    <input type="password" name="password" id="id_password" class="form-control" placeholder="Enter your password" required minlength="8">
+                    {% for error in form.password.errors %}<small style="color:#ef4444;">{{ error }}</small>{% endfor %}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;font-size:0.82rem;">
+                    <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;color:var(--text-muted);">
+                        <input type="checkbox" name="remember_me" {% if form.remember_me.value %}checked{% endif %}> Remember me
+                    </label>
+                    <a href="{% url 'account_reset_password' %}" style="color:var(--accent);">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" style="padding:0.9rem;">Sign In</button>
+            </form>
+
+            {% if google_login_available %}
+                <div style="margin:1rem 0;">
+                    <a href="{{ google_login_url }}" class="btn btn-outline btn-full" style="padding:0.9rem;">Continue with Google</a>
+                </div>
+            {% else %}
+                <div class="empty-state" style="padding:1rem;margin:1rem 0;">
+                    <p>Google sign-in is not configured yet. Add a Google SocialApp in Django admin to enable it.</p>
+                </div>
+            {% endif %}
+
+            <hr class="divider">
+
+            <p style="text-align:center;font-size:0.85rem;color:var(--text-muted);">
+                Don't have an account? <a href="{% url 'signup' %}" style="color:var(--accent);font-weight:600;">Create one</a>
+            </p>
+        </div>
+    </main>
+<div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

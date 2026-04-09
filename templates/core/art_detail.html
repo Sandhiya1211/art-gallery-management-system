@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ artwork.title }} | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            {% if not request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+{% endif %}
+            <li><a href="{% url 'buy-page' %}">Buy</a></li>
+            <li><a href="{% url 'rent-page' %}">Rent</a></li>
+            <li><a href="{% url 'sell' %}">Sell</a></li>
+            <li><a href="{% url 'cart' %}">Cart <span class="cart-count" style="display:none;background:var(--accent);color:white;font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:10px;margin-left:2px"></span></a></li>
+            <li><a href="{% url 'user-dashboard' %}">Dashboard</a></li>
+            {% if request.user.is_authenticated %}
+                <li><a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login</a></li>
+                <li><a href="{% url 'signup' %}" class="btn btn-accent btn-sm">Sign Up</a></li>
+            {% endif %}
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="detail-grid">
+            <div class="detail-visual">
+                <img src="{{ artwork.image_url }}" alt="{{ artwork.title }}" class="detail-img" referrerPolicy="no-referrer">
+            </div>
+            <div class="detail-info" data-id="art-{{ artwork.id }}">
+                <div class="detail-breadcrumb">
+                    <a href="{% if artwork.listing_type == 'rent' %}{% url 'rent-page' %}{% else %}{% url 'buy-page' %}{% endif %}">{% if artwork.listing_type == 'rent' %}Rent{% else %}Gallery{% endif %}</a>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    <span>{{ artwork.title }}</span>
+                </div>
+                <span class="section-label">{{ artwork.style|title }} · {{ artwork.get_medium_display }}</span>
+                <h1 class="art-card-title">{{ artwork.title }}</h1>
+                <a href="{% url 'artist-profile' %}" class="detail-artist art-card-artist">by {{ artwork.artist.username }}</a>
+
+                <div class="detail-desc">
+                    <p>{{ artwork.description|default:"Browse the artwork details below, add it to your cart to keep shopping, or buy this single piece immediately." }}</p>
+                </div>
+
+                {% if artwork.sale_price %}
+                    <div class="detail-price art-card-price">₹{{ artwork.sale_price }}</div>
+                {% endif %}
+                {% if artwork.monthly_rent %}
+                    <div class="detail-price art-card-price">₹{{ artwork.monthly_rent }} / month</div>
+                {% endif %}
+
+                <div class="detail-actions" style="flex-wrap:wrap;">
+                    <button class="btn btn-ghost btn-fav" style="padding:0.7rem 1rem;font-size:1rem;">♡</button>
+                    {% if artwork.sale_price %}
+                        <button class="btn btn-outline btn-add-cart" style="flex:1;padding:0.75rem;">Add to Cart</button>
+                        {% if request.user.is_authenticated %}
+                            <button class="btn btn-accent js-checkout-btn" data-artwork-id="{{ artwork.id }}" style="flex:1;padding:0.75rem;">Buy Now</button>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-accent" style="flex:1;padding:0.75rem;">Login to Buy</a>
+                        {% endif %}
+                    {% endif %}
+                    {% if artwork.monthly_rent %}
+                        {% if request.user.is_authenticated %}
+                            <a href="{% url 'rent-booking-slug' artwork.slug %}" class="btn btn-primary" style="flex:1;padding:0.75rem;">Rent This Artwork</a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-primary" style="flex:1;padding:0.75rem;">Login to Rent</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                {% if request.user.is_authenticated and artwork.sale_price %}
+                    <p style="margin-top:0.85rem;color:var(--text-muted);font-size:0.82rem;">
+                        Test mode: Pay Later, card, netbanking, and UPI are enabled in checkout. Orders only move to payment success after Razorpay confirms the payment.
+                    </p>
+                    {% if razorpay_test_mode %}
+                        <button class="btn btn-outline btn-sm js-manual-test-payment-btn" data-artwork-id="{{ artwork.id }}" style="margin-top:0.75rem;">
+                            Manual Test Success
+                        </button>
+                    {% endif %}
+                {% endif %}
+
+                <div class="detail-specs">
+                    <h3>Artwork Details</h3>
+                    <div class="spec-list">
+                        <div class="spec-item"><span class="spec-key">Artist</span><span class="spec-value">{{ artwork.artist.username }}</span></div>
+                        <div class="spec-item"><span class="spec-key">Style</span><span class="spec-value">{{ artwork.style|title }}</span></div>
+                        <div class="spec-item"><span class="spec-key">Medium</span><span class="spec-value">{{ artwork.get_medium_display }}</span></div>
+                        <div class="spec-item"><span class="spec-key">Listing</span><span class="spec-value">{{ artwork.get_listing_type_display }}</span></div>
+                        {% if artwork.sale_price %}
+                            <div class="spec-item"><span class="spec-key">Purchase Price</span><span class="spec-value">₹{{ artwork.sale_price }}</span></div>
+                        {% endif %}
+                        {% if artwork.monthly_rent %}
+                            <div class="spec-item"><span class="spec-key">Monthly Rent</span><span class="spec-value">₹{{ artwork.monthly_rent }}</span></div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related_artworks %}
+            <section style="padding-top:4rem;">
+                <div class="section-header">
+                    <div>
+                        <span class="section-label">You May Also Like</span>
+                        <h2 class="section-title">Related Artworks</h2>
+                    </div>
+                    <a href="{% url 'buy-page' %}" class="btn btn-outline btn-sm">Browse More</a>
+                </div>
+                <div class="grid grid-3">
+                    {% for related in related_artworks %}
+                        <div class="art-card" data-id="art-{{ related.id }}" data-type="{{ related.listing_type }}" data-style="{{ related.style|lower }}" data-medium="{{ related.medium }}">
+                            <img src="{{ related.image_url }}" alt="{{ related.title }}" class="art-card-img" referrerPolicy="no-referrer">
+                            <div class="art-card-overlay">
+                                <a href="{% url 'artwork-detail' related.slug %}" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3)">View Details</a>
+                            </div>
+                            <div class="art-card-content">
+                                <h3 class="art-card-title">{{ related.title }}</h3>
+                                <a href="{% url 'artist-profile' %}" class="art-card-artist">{{ related.artist.username }}</a>
+                                <div class="art-card-footer">
+                                    <span class="art-card-price">₹{{ related.sale_price }}</span>
+                                    <div class="art-card-actions">
+                                        <button class="btn btn-outline btn-sm btn-add-cart">Cart</button>
+                                        <a href="{% url 'artwork-detail' related.slug %}" class="btn btn-primary btn-sm">Buy</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </main>
+
+    <footer><p>© 2026 Artly · <a href="#">Privacy</a> · <a href="#">Terms</a></p></footer>
+    <script src="{% static 'js/script.js' %}"></script>
+    {% if request.user.is_authenticated and artwork.sale_price %}
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    {% endif %}
+
+    <!-- chatbot FIRST -->
+<div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- THEN script -->
+<script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

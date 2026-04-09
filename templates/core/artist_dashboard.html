@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Dashboard | Artly</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-logo">ART<span>LY</span></a>
+        <button class="nav-toggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+        <ul class="nav-links">
+            {% if not request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+{% endif %}
+            <li><a href="{% url 'artist-dashboard' %}" class="nav-active">Dashboard</a></li>
+            <li><a href="{% url 'sell' %}">Add New</a></li>
+            <li><a href="{% url 'cart' %}">Cart</a></li>
+            <li><a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a></li>
+
+             <li>
+        <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode">
+            🌙
+        </button>
+    </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="dashboard-header">
+            <div>
+                <span class="section-label">Artist Portal</span>
+                <h1 style="font-family:var(--font-display);font-size:2.5rem;font-weight:400;margin-top:0.25rem;">Welcome, {{ request.user.get_full_name|default:request.user.username }}</h1>
+                <p style="color:var(--text-muted);">Track your sales and manage your portfolio</p>
+            </div>
+            <a href="{% url 'sell' %}" class="btn btn-accent">+ Add Artwork</a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="empty-state" style="padding:1rem;margin-bottom:1rem;">
+                    <p>{{ message }}</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">24</div>
+                <div class="stat-label">Total Artworks</div>
+                <div class="stat-trend">↑ 2 this month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">18</div>
+                <div class="stat-label">Available</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">6</div>
+                <div class="stat-label">Sold / Rented</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value accent">₹14.2k</div>
+                <div class="stat-label">Total Earnings</div>
+                <div class="stat-trend">↑ ₹2.1k this month</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <div>
+                <span class="section-label">Portfolio</span>
+                <h2 class="section-title">Your Artworks</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-3">
+            <div class="art-card" data-id="myart1" data-type="buy">
+                <span class="badge badge-available">AVAILABLE</span>
+                <img src="https://picsum.photos/seed/art1/800/600" alt="Midnight Echoes" class="art-card-img" referrerPolicy="no-referrer">
+                <div class="art-card-content">
+                    <h3 class="art-card-title">Midnight Echoes</h3>
+                    <div class="art-card-footer">
+                        <span class="art-card-price">₹1,200</span>
+                        <div class="art-card-actions">
+                            <a href="{% url 'artwork-detail' 'midnight-echoes' %}" class="btn btn-outline btn-sm">View</a>
+                            <button class="btn btn-ghost btn-sm">✏️</button>
+                            <button class="btn btn-ghost btn-sm" style="color:#ef4444">🗑</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="art-card" data-id="myart2" data-type="buy">
+                <span class="badge badge-sold">SOLD</span>
+                <img src="https://picsum.photos/seed/art2/800/600" alt="Golden Horizon" class="art-card-img" referrerPolicy="no-referrer">
+                <div class="art-card-content">
+                    <h3 class="art-card-title">Golden Horizon</h3>
+                    <div class="art-card-footer">
+                        <span class="art-card-price">₹850</span>
+                        <div class="art-card-actions">
+                            <a href="{% url 'artwork-detail' 'golden-horizon' %}" class="btn btn-outline btn-sm">View</a>
+                            <button class="btn btn-ghost btn-sm">✏️</button>
+                            <button class="btn btn-ghost btn-sm" style="color:#ef4444">🗑</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer><p>© 2026 Artly · <a href="#">Privacy</a> · <a href="#">Terms</a></p></footer>
+    
+    <!-- chatbot FIRST -->
+<div id="chatbot">
+    <div id="chat-header">AI Assistant</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask something..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- THEN script -->
+<script src="{% static 'js/script.js' %}"></script>
+
+</body>
+</html>
