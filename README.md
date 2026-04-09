@@ -59,3 +59,5 @@ This project has been converted from a static frontend into a Django-based full 
 - This repo now uses Django as the primary runtime.
 - Existing frontend assets were moved under `static/` and `templates/`.
 - Some legacy standalone HTML files remain in the repo root, but Django templates under `templates/core/` are the active app views.
+# art-gallery-management-system
+A full-stack art gallery platform with buy, sell, rent, auction and admin management
